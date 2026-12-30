@@ -5,9 +5,9 @@
   "author": "Reda Alaarabi",
   "repository": {
     "type": "git",
-    "url": "https://github.com/Ai-assistant-KIRA/shopify-discord-agent.git"
+    "url": "https://github.com/redaalaarabi/shopify-discord-agent.git"
   },
-  "homepage": "https://github.com/Ai-assistant-KIRA/shopify-discord-agent#readme",
+  "homepage": "https://github.com/redaalaarabi/shopify-discord-agent#readme",
   "type": "module",
   "license": "MIT",
   "engines": {
