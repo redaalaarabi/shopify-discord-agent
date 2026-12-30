@@ -1,6 +1,6 @@
 # Shopify Discord Agent
 
-[![MCP Integration Tests](https://github.com/Ai-assistant-KIRA/shopify-discord-agent/actions/workflows/test.yml/badge.svg)](https://github.com/Ai-assistant-KIRA/shopify-discord-agent/actions/workflows/test.yml)
+[![MCP Integration Tests](https://github.com/redaalaarabi/shopify-discord-agent/actions/workflows/test.yml/badge.svg)](https://github.com/redaalaarabi/shopify-discord-agent/actions/workflows/test.yml)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js 20+](https://img.shields.io/badge/node-%3E%3D20-brightgreen)](package.json)
 
@@ -31,7 +31,7 @@ Built with **Discord**, **n8n**, **Google Gemini (Vertex AI)**, and a custom **M
 
 ## Demo video
 
-https://github.com/Ai-assistant-KIRA/shopify-discord-agent/assets/main/assets/demo.mp4
+[Watch the demo video](assets/demo.mp4)
 
 *Discord → n8n → Gemini → MCP → Shopify Admin API in one conversational flow.*
 
@@ -42,7 +42,7 @@ https://github.com/Ai-assistant-KIRA/shopify-discord-agent/assets/main/assets/de
 **One-time setup** — credentials are saved to `config/.env` and loaded on every start (permanent across restarts):
 
 ```bash
-git clone https://github.com/Ai-assistant-KIRA/shopify-discord-agent.git
+git clone https://github.com/redaalaarabi/shopify-discord-agent.git
 cd shopify-discord-agent
 npm install
 npm run setup          # once: Shopify + Discord credentials → config/.env
