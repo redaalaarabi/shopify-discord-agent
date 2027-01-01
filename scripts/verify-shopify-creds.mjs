@@ -4,7 +4,7 @@ import { loadEnv, configExists } from "../lib/load-env.mjs";
 loadEnv();
 
 const SHOPIFY_DOMAIN = process.env.SHOPIFY_DOMAIN?.trim();
-const API_VERSION = process.env.SHOPIFY_API_VERSION || "2025-01";
+const API_VERSION = process.env.SHOPIFY_API_VERSION || "2026-10";
 
 const SHOPIFY_ACCESS_TOKEN =
   process.env.SHOPIFY_ACCESS_TOKEN?.trim() ||
