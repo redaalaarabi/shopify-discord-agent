@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { registerTool } from "../lib/tool-registry.mjs";
 import { shopifyGraphQL } from "../lib/shopify-client.mjs";
 import { fetchOrderByName, formatOrderSummary, searchOrders } from "../lib/order-helpers.mjs";
@@ -210,14 +211,14 @@ registerTool({
       mutation orderCancel(
         $orderId: ID!
         $reason: OrderCancelReason!
-        $refund: Boolean!
+        $refundMethod: OrderCancelRefundMethodInput!
         $restock: Boolean!
         $notifyCustomer: Boolean!
       ) {
         orderCancel(
           orderId: $orderId
           reason: $reason
-          refund: $refund
+          refundMethod: $refundMethod
           restock: $restock
           notifyCustomer: $notifyCustomer
         ) {
@@ -230,7 +231,7 @@ registerTool({
     const data = await shopifyGraphQL(mutation, {
       orderId: order.id,
       reason: args.reason || "OTHER",
-      refund: args.refund !== false,
+      refundMethod: { originalPaymentMethodsRefund: args.refund !== false },
       restock: args.restock !== false,
       notifyCustomer: args.notifyCustomer !== false,
     });
@@ -283,8 +284,8 @@ registerTool({
 
     const amount = parentTx.amountSet.shopMoney.amount;
     const mutation = `
-      mutation refundCreate($input: RefundInput!) {
-        refundCreate(input: $input) {
+      mutation refundCreate($input: RefundInput!, $idempotencyKey: String!) {
+        refundCreate(input: $input) @idempotent(key: $idempotencyKey) {
           refund { id createdAt }
           userErrors { field message }
         }
@@ -307,7 +308,8 @@ registerTool({
       ],
     };
 
-    const data = await shopifyGraphQL(mutation, { input });
+    // One key per confirmed action: the client's 429 retry reuses it, so it cannot refund twice.
+    const data = await shopifyGraphQL(mutation, { input, idempotencyKey: randomUUID() });
     const response = data.refundCreate;
     if (response.userErrors?.length) {
       throw new Error(`Shopify Error: ${JSON.stringify(response.userErrors)}`);

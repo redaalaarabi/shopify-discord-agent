@@ -1,5 +1,5 @@
 import { registerTool } from "../lib/tool-registry.mjs";
-import { shopifyGraphQL, getShopCurrency } from "../lib/shopify-client.mjs";
+import { shopifyGraphQL } from "../lib/shopify-client.mjs";
 import { resolveProductIdsByQuery } from "../lib/variant-resolver.mjs";
 
 async function buildDiscountItems(args) {
@@ -43,7 +43,6 @@ registerTool({
   riskTier: "low",
   handler: async (args) => {
     const { code, value, valueType, title, usageLimit, startsAt, endsAt } = args;
-    const currency = await getShopCurrency();
     const items = await buildDiscountItems(args);
 
     const mutation = `
@@ -66,13 +65,13 @@ registerTool({
       startsAt: startsAt || new Date().toISOString(),
       endsAt: endsAt || undefined,
       usageLimit: usageLimit || undefined,
-      customerSelection: { all: true },
+      context: { all: "ALL" },
       customerGets: {
         value: {
           percentage: valueType === "percentage" ? parseFloat(value) / 100 : undefined,
           discountAmount:
             valueType === "fixed_amount"
-              ? { amount: parseFloat(value), currencyCode: currency }
+              ? { amount: parseFloat(value), appliesOnEachItem: false }
               : undefined,
         },
         items,

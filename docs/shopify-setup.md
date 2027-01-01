@@ -65,7 +65,7 @@ cp config/.env.example config/.env
 ```env
 SHOPIFY_DOMAIN=mystore.myshopify.com
 SHOPIFY_ACCESS_TOKEN=shpat_...
-SHOPIFY_API_VERSION=2025-01
+SHOPIFY_API_VERSION=2026-10
 SHOPIFY_MOCK_MODE=false
 SHOPIFY_READ_ONLY=true
 ```

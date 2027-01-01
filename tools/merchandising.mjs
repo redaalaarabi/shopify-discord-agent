@@ -135,23 +135,24 @@ registerTool({
     if (!variant) throw new Error(`SKU "${args.sku}" not found.`);
 
     const mutation = `
-      mutation productVariantUpdate($input: ProductVariantInput!) {
-        productVariantUpdate(input: $input) {
-          productVariant { id sku price product { title } }
+      mutation productVariantsBulkUpdate($productId: ID!, $variants: [ProductVariantsBulkInput!]!) {
+        productVariantsBulkUpdate(productId: $productId, variants: $variants) {
+          productVariants { id sku price product { title } }
           userErrors { field message }
         }
       }
     `;
 
     const data = await shopifyGraphQL(mutation, {
-      input: { id: variant.id, price: String(args.price) },
+      productId: variant.product.id,
+      variants: [{ id: variant.id, price: String(args.price) }],
     });
-    const response = data.productVariantUpdate;
+    const response = data.productVariantsBulkUpdate;
     if (response.userErrors?.length) {
       throw new Error(`Shopify Error: ${JSON.stringify(response.userErrors)}`);
     }
 
-    const v = response.productVariant;
+    const v = response.productVariants[0];
     return `Price updated
 Product: ${v.product?.title}
 SKU: ${v.sku}
@@ -190,8 +191,8 @@ registerTool({
     if (!product) throw new Error(`No product found for "${args.productQuery}".`);
 
     const mutation = `
-      mutation productUpdate($input: ProductInput!) {
-        productUpdate(input: $input) {
+      mutation productUpdate($product: ProductUpdateInput!) {
+        productUpdate(product: $product) {
           product { id title status }
           userErrors { field message }
         }
@@ -199,7 +200,7 @@ registerTool({
     `;
 
     const data = await shopifyGraphQL(mutation, {
-      input: { id: product.id, status: args.status },
+      product: { id: product.id, status: args.status },
     });
     const response = data.productUpdate;
     if (response.userErrors?.length) {

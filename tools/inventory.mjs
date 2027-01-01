@@ -1,3 +1,4 @@
+import { randomUUID } from "crypto";
 import { registerTool } from "../lib/tool-registry.mjs";
 import { shopifyGraphQL, getShopCurrency } from "../lib/shopify-client.mjs";
 
@@ -111,8 +112,8 @@ registerTool({
   handler: async (args) => {
     const { inventoryItemId, locationId, availableDelta } = args;
     const mutation = `
-      mutation inventoryAdjustQuantities($input: InventoryAdjustQuantitiesInput!) {
-        inventoryAdjustQuantities(input: $input) {
+      mutation inventoryAdjustQuantities($input: InventoryAdjustQuantitiesInput!, $idempotencyKey: String!) {
+        inventoryAdjustQuantities(input: $input) @idempotent(key: $idempotencyKey) {
           inventoryAdjustmentGroup { createdAt }
           userErrors { field message }
         }
@@ -122,10 +123,11 @@ registerTool({
     const input = {
       reason: "correction",
       name: "available",
-      changes: [{ inventoryItemId, locationId, delta: parseInt(availableDelta, 10) }],
+      // null skips the compare-and-swap check: this is a relative adjustment.
+      changes: [{ inventoryItemId, locationId, delta: parseInt(availableDelta, 10), changeFromQuantity: null }],
     };
 
-    const data = await shopifyGraphQL(mutation, { input });
+    const data = await shopifyGraphQL(mutation, { input, idempotencyKey: randomUUID() });
     const response = data.inventoryAdjustQuantities;
 
     if (response.userErrors?.length) {
