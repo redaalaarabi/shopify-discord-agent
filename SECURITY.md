@@ -37,4 +37,4 @@ See [docs/production-checklist.md](docs/production-checklist.md).
 
 ## Reporting
 
-If you find a security issue, open a private issue or contact the maintainer directly. Do not post live tokens in public issues.
+Report it privately: open the repository's **Security** tab and choose **Report a vulnerability**. Do not post live tokens in public issues.
